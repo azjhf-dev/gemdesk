@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "gemdesk bridge",
+  "version": "0.1.0",
+  "description": "Connects a local gemdesk MCP server to a Gemini.app tab you have open and signed in.",
+  "permissions": ["storage", "tabs"],
+  "host_permissions": ["https://gemini.google.com/*", "ws://127.0.0.1/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "content_scripts": [{ "matches": ["https://gemini.google.com/*"], "js": ["content.js"] }],
+  "options_page": "options.html"
+}

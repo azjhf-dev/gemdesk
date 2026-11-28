@@ -1,0 +1,9 @@
+# One-week plan
+
+- Day 1: scaffold, MCP server, queue, bridge, mock extension, tests. (done)
+- Day 2: roles (planner, researcher, reviewer) as prompt templates; result schema with files and summary; job logs.
+- Day 3: content script for Gemini.app, selectors in one JSON file, stream-end detection. Tested on a saved HTML fixture, then by Ash on a throwaway account.
+- Day 4: parallel tabs, pacing, retry, rate-limit and challenge detection that stops instead of retrying.
+- Day 5: Docker MCP gateway recipe plus Tailscale HTTPS doc, so Gemini.app can reach terminal, git and file tools.
+- Day 6: harness configs for Antigravity, Claude Code, OpenCode, Cursor. Review-then-handoff example.
+- Day 7: scheduled jobs, packaging, docs, honest benchmark of quality and cost versus plain Antigravity.
