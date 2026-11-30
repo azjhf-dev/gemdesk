@@ -5,9 +5,10 @@ import { join } from 'node:path';
 
 // States: queued -> running -> done | error | cancelled
 export class JobStore extends EventEmitter {
-  constructor(dataDir) {
+  constructor(dataDir, log = null) {
     super();
     this.dir = dataDir;
+    this.log = log;  // optional JobLog for append-only per-job audit logs
     mkdirSync(dataDir, { recursive: true });
     this.file = join(dataDir, 'jobs.json');
     this.jobs = new Map();
@@ -20,14 +21,15 @@ export class JobStore extends EventEmitter {
     }
   }
   persist() { writeFileSync(this.file, JSON.stringify([...this.jobs.values()], null, 2)); }
-  create({ prompt, role = 'worker', title }) {
+  create({ prompt, renderedPrompt, role = 'worker', title }) {
     const job = {
-      id: randomUUID().slice(0, 8), prompt, role,
+      id: randomUUID().slice(0, 8), prompt, renderedPrompt: renderedPrompt || prompt, role,
       title: title || prompt.slice(0, 60),
-      state: 'queued', createdAt: Date.now(), progress: [], result: null, error: null
+      state: 'queued', createdAt: Date.now(), progress: [], result: null, structured: null, error: null
     };
     this.jobs.set(job.id, job);
     this.persist();
+    if (this.log) this.log.write(job.id, 'created', { role: job.role, title: job.title });
     this.emit('created', job);
     return job;
   }
@@ -38,6 +40,7 @@ export class JobStore extends EventEmitter {
     if (!j) return null;
     Object.assign(j, patch);
     this.persist();
+    if (this.log) this.log.write(id, 'update', { state: patch.state, error: patch.error });
     this.emit('updated', j);
     return j;
   }
@@ -47,5 +50,6 @@ export class JobStore extends EventEmitter {
     j.progress.push({ t: Date.now(), text });
     if (j.progress.length > 200) j.progress.shift();
     this.persist();
+    if (this.log) this.log.write(id, 'progress', { text });
   }
 }

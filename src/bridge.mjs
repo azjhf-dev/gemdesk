@@ -2,6 +2,7 @@ import { WebSocketServer } from 'ws';
 import { randomBytes } from 'node:crypto';
 import { writeFileSync, readFileSync, existsSync, chmodSync } from 'node:fs';
 import { join } from 'node:path';
+import { parseResult } from './result-schema.mjs';
 
 // Local WebSocket bridge. The browser extension connects here and executes
 // jobs inside a Gemini.app tab. Auth is a random token stored in dataDir.
@@ -44,7 +45,7 @@ export class Bridge {
     const job = m.jobId && this.store.get(m.jobId);
     if (!job || job.state === 'cancelled') return;
     if (m.type === 'progress') this.store.note(job.id, String(m.text).slice(0, 500));
-    if (m.type === 'done') { this.busy.delete(job.id); this.store.update(job.id, { state: 'done', result: String(m.result), finishedAt: Date.now() }); this.pump(); }
+    if (m.type === 'done') { this.busy.delete(job.id); const { structured, raw } = parseResult(m.result); this.store.update(job.id, { state: 'done', result: raw, structured, finishedAt: Date.now() }); this.pump(); }
     if (m.type === 'error') { this.busy.delete(job.id); this.store.update(job.id, { state: 'error', error: String(m.error), finishedAt: Date.now() }); this.pump(); }
   }
   pump() {
@@ -55,7 +56,7 @@ export class Bridge {
       if (this.busy.size >= this.config.maxConcurrentJobs) break;
       this.busy.add(job.id); this.lastStart = Date.now();
       this.store.update(job.id, { state: 'running', startedAt: Date.now() });
-      this.client.send(JSON.stringify({ type: 'run', jobId: job.id, prompt: job.prompt, role: job.role }));
+      this.client.send(JSON.stringify({ type: 'run', jobId: job.id, prompt: job.renderedPrompt || job.prompt, role: job.role }));
       const t = setTimeout(() => {
         if (this.busy.has(job.id)) { this.busy.delete(job.id); this.store.update(job.id, { state: 'error', error: 'timeout' }); }
       }, this.config.jobTimeoutSeconds * 1000); t.unref();
