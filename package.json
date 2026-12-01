@@ -4,7 +4,9 @@
   "description": "MCP server + browser bridge that lets coding harnesses use Gemini.app task mode as background subagents.",
   "type": "module",
   "license": "MIT",
-  "bin": { "gemdesk": "src/server.mjs" },
+  "bin": {
+    "gemdesk": "src/server.mjs"
+  },
   "scripts": {
     "start": "node src/server.mjs",
     "test": "node --test --test-force-exit test/*.test.mjs"
@@ -13,5 +15,8 @@
     "@modelcontextprotocol/sdk": "^1.32.2",
     "ws": "^8.23.1",
     "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1"
   }
 }

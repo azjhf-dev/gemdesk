@@ -6,7 +6,7 @@
 - src/result-schema.mjs: zod schema for the structured result block (outcome, summary, files, details, followups) plus tolerant extraction from the model's reply.
 - src/logs.mjs: append-only per-job JSONL audit logs under dataDir/logs.
 - src/bridge.mjs: loopback WebSocket server. One extension client at a time, random token auth, concurrency cap and pacing between job starts, per-job timeout.
-- extension/: Manifest V3 extension. Background worker relays jobs to a content script on gemini.google.com. The content script (day 3) types the rendered prompt, waits for the stream to end, and returns the text.
+- extension/: Manifest V3 extension. background.js relays jobs, progress and cancels between the bridge and the content script. content.js types the rendered prompt, watches the response with a MutationObserver, treats the answer as done when no stop/streaming control is visible and the text has been quiet for a moment, and returns only turns that appeared after submission. Challenge and rate-limit markers fail the job instead of retrying. Every selector lives in extension/selectors.json so a Gemini UI change is a one-file fix. The logic is tested in Node against test/fixtures/gemini-app.html (jsdom), not yet against a live signed-in session.
 - src/mock-extension.mjs: fake client so the pipeline is testable without a browser or an account.
 
 Later: Docker MCP gateway recipe (terminal, filesystem, GitHub) over Tailscale HTTPS, so Gemini.app can call tools back into the dev machine.

@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- Saved-page style fixture of gemini.google.com task mode, hand-trimmed to
+     the structure gemdesk's content script depends on. Every selector in
+     extension/selectors.json must match something here (except the challenge
+     markers, which must NOT match in this healthy page). When the content
+     script gets validated against a live session, refresh this fixture with a
+     real save of the page. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>Gemini</title></head>
+<body>
+  <chat-window>
+    <div class="conversation-container">
+      <infinite-scroller>
+        <div class="chat-history">
+          <user-query>
+            <div class="query-text">Earlier example question</div>
+          </user-query>
+          <model-response>
+            <div class="response-container">
+              <message-content>
+                <div class="markdown markdown-main-panel">
+                  <p>Earlier example answer.</p>
+                </div>
+              </message-content>
+            </div>
+          </model-response>
+        </div>
+      </infinite-scroller>
+    </div>
+    <div class="input-area-container">
+      <input-area-v2>
+        <div class="text-input-field">
+          <rich-textarea>
+            <div class="ql-editor textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Enter a prompt for Gemini">
+              <p><br></p>
+            </div>
+          </rich-textarea>
+        </div>
+        <div class="trailing-actions-wrapper">
+          <button class="send-button" aria-label="Send message" aria-disabled="false">
+            <span class="mat-mdc-button-touch-target"></span>
+          </button>
+          <button aria-label="Stop generating" style="display:none">
+            <span class="mat-mdc-button-touch-target"></span>
+          </button>
+        </div>
+      </input-area-v2>
+    </div>
+  </chat-window>
+</body>
+</html>

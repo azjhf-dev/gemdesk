@@ -4,7 +4,7 @@ An MCP server plus a small browser bridge that lets a coding harness (Antigravit
 
 Idea credit: a post on r/AntigravityGoogle describing a "hivemind-gemini-desk" workflow. That author's repo was not public, so this is an independent design built only from the public description. No code was copied.
 
-Status: day 2 of 7. The MCP server, job queue, local bridge, role templates, structured results and job audit logs work and are tested against a mock extension. The Chrome extension content script is a stub.
+Status: day 3 of 7. Server, queue, bridge, roles, structured results and logs are tested end to end against a mock extension. The content script is implemented (prompt submit, stream-end detection, challenge/rate-limit detection, cancel) and tested against a saved HTML fixture, but not yet against a live Gemini session.
 
 ## How it fits together
 
