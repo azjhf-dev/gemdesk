@@ -2,7 +2,8 @@
 // jobs to the content script in the Gemini tab. Also forwards progress notes
 // and cancel requests in both directions.
 let ws;
-let currentTabId = null;
+const jobTab = new Map(); // jobId -> tabId
+const busyTabs = new Set();
 
 async function geminiTab() {
   const [tab] = await chrome.tabs.query({ url: 'https://gemini.google.com/*' });
@@ -16,15 +17,18 @@ async function connect() {
   ws.onmessage = async ev => {
     const m = JSON.parse(ev.data);
     if (m.type === 'run') {
-      const tab = await geminiTab();
-      if (!tab) return send({ type: 'error', jobId: m.jobId, error: 'no Gemini tab open' });
-      currentTabId = tab.id;
+      // One job per tab: pick an idle Gemini tab. More tabs open = more parallelism.
+      const tabs = await chrome.tabs.query({ url: 'https://gemini.google.com/*' });
+      const tab = tabs.find(t => !busyTabs.has(t.id));
+      if (!tab) return send({ type: 'error', jobId: m.jobId, error: tabs.length ? 'tab busy' : 'no Gemini tab open' });
+      busyTabs.add(tab.id); jobTab.set(m.jobId, tab.id);
       chrome.tabs.sendMessage(tab.id, m, reply => {
+        busyTabs.delete(tab.id); jobTab.delete(m.jobId);
         send(reply || { type: 'error', jobId: m.jobId, error: 'content script did not answer' });
       });
     }
-    if (m.type === 'cancel' && currentTabId) {
-      chrome.tabs.sendMessage(currentTabId, m, () => void chrome.runtime.lastError);
+    if (m.type === 'cancel' && jobTab.has(m.jobId)) {
+      chrome.tabs.sendMessage(jobTab.get(m.jobId), m, () => void chrome.runtime.lastError);
     }
   };
   ws.onclose = () => setTimeout(connect, 3000);

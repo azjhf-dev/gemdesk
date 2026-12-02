@@ -19,7 +19,7 @@ export function buildServer({ config, store, bridge }) {
     async args => {
       if (!roles[args.role]) return text(`unknown role "${args.role}" (available: ${Object.keys(roles).join(', ')})`);
       const job = store.create({ ...args, renderedPrompt: renderPrompt(args.role, args.prompt, roles) });
-      return text({ jobId: job.id, state: job.state, role: job.role, bridgeConnected: bridge.connected });
+      return text({ jobId: job.id, state: job.state, role: job.role, bridgeConnected: bridge.connected, paused: bridge.paused });
     });
   server.tool('desk_status', 'Get state and recent progress of a job.', { jobId: z.string() }, async ({ jobId }) => {
     const j = store.get(jobId);
@@ -31,6 +31,11 @@ export function buildServer({ config, store, bridge }) {
     if (j.state !== 'done') return text({ state: j.state, error: j.error });
     if (j.structured) return text({ ...j.structured, raw: j.result });
     return text({ outcome: 'unstructured', raw: j.result });
+  });
+  server.tool('desk_health', 'Bridge connection, running jobs, and whether dispatch is paused by a challenge or rate limit.', {}, async () =>
+    text({ bridgeConnected: bridge.connected, running: bridge.busy.size, queued: store.list('queued').length, paused: bridge.paused }));
+  server.tool('desk_resume', 'Resume dispatch after a pause. Only call this once a human has cleared the challenge or waited out the rate limit.', {}, async () => {
+    const was = bridge.paused; bridge.resume(); return text({ resumed: !!was, was });
   });
   server.tool('desk_roles', 'List the available subagent roles and what each one does.', {}, async () =>
     text(Object.entries(roles).map(([name, r]) => ({ name, description: r.description }))));

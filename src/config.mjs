@@ -10,6 +10,8 @@ const defaults = {
   maxConcurrentJobs: 2,       // parallel Gemini tabs. Keep low, see docs/RISKS.md
   minSecondsBetweenJobs: 20,  // pacing so the web app is not hammered
   jobTimeoutSeconds: 1800,
+  maxRetries: 2,              // transient errors only; challenges and rate limits are never retried
+  retryBackoffSeconds: 30,
   allowSchedule: false
 };
 

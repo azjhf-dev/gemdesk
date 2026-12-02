@@ -4,7 +4,9 @@ An MCP server plus a small browser bridge that lets a coding harness (Antigravit
 
 Idea credit: a post on r/AntigravityGoogle describing a "hivemind-gemini-desk" workflow. That author's repo was not public, so this is an independent design built only from the public description. No code was copied.
 
-Status: day 3 of 7. Server, queue, bridge, roles, structured results and logs are tested end to end against a mock extension. The content script is implemented (prompt submit, stream-end detection, challenge/rate-limit detection, cancel) and tested against a saved HTML fixture, but not yet against a live Gemini session.
+Status: day 4 of 7 (pacing, retries, parallel tabs and a pause-on-challenge breaker added; see Safety below).
+
+Previous status, day 3: Server, queue, bridge, roles, structured results and logs are tested end to end against a mock extension. The content script is implemented (prompt submit, stream-end detection, challenge/rate-limit detection, cancel) and tested against a saved HTML fixture, but not yet against a live Gemini session.
 
 ## How it fits together
 
@@ -25,6 +27,13 @@ Every job also gets an append-only audit log at ~/.gemdesk/logs/<jobId>.jsonl (c
     npm start    # MCP over stdio, bridge on ws://127.0.0.1:8765
 
 Settings are in gemdesk.config.json (defaults in src/config.mjs).
+
+## Safety behaviour
+
+- maxConcurrentJobs (default 2) caps parallel jobs; each runs in its own open Gemini tab, so open as many tabs as you allow jobs.
+- minSecondsBetweenJobs (default 20) spaces every job start.
+- Transient errors (tab busy, composer not found, no tab open) retry up to maxRetries (2) with doubling backoff from retryBackoffSeconds (30).
+- A captcha or rate-limit page is never retried. It fails the job, pauses all dispatch and leaves queued jobs queued. Check with desk_health, and call desk_resume only after a human has dealt with it.
 
 ## Read before using it for real
 

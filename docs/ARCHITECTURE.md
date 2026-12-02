@@ -5,6 +5,7 @@
 - src/roles.mjs: builtin roles (planner, researcher, reviewer, worker) and the prompt template. Config roles merge over builtins.
 - src/result-schema.mjs: zod schema for the structured result block (outcome, summary, files, details, followups) plus tolerant extraction from the model's reply.
 - src/logs.mjs: append-only per-job JSONL audit logs under dataDir/logs.
+- src/bridge.mjs (day 4): pacing on every start, concurrency cap, retry with backoff for a fixed set of transient errors, and a circuit breaker (bridge.paused) that stops dispatch on challenge or rate_limit until resume(). MCP tools desk_health and desk_resume expose it.
 - src/bridge.mjs: loopback WebSocket server. One extension client at a time, random token auth, concurrency cap and pacing between job starts, per-job timeout.
 - extension/: Manifest V3 extension. background.js relays jobs, progress and cancels between the bridge and the content script. content.js types the rendered prompt, watches the response with a MutationObserver, treats the answer as done when no stop/streaming control is visible and the text has been quiet for a moment, and returns only turns that appeared after submission. Challenge and rate-limit markers fail the job instead of retrying. Every selector lives in extension/selectors.json so a Gemini UI change is a one-file fix. The logic is tested in Node against test/fixtures/gemini-app.html (jsdom), not yet against a live signed-in session.
 - src/mock-extension.mjs: fake client so the pipeline is testable without a browser or an account.
