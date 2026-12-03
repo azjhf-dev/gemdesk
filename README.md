@@ -4,15 +4,15 @@ An MCP server plus a small browser bridge that lets a coding harness (Antigravit
 
 Idea credit: a post on r/AntigravityGoogle describing a "hivemind-gemini-desk" workflow. That author's repo was not public, so this is an independent design built only from the public description. No code was copied.
 
-Status: day 4 of 7 (pacing, retries, parallel tabs and a pause-on-challenge breaker added; see Safety below).
+Status: day 5 of 7 (gateway recipe and config validation added; see docs/GATEWAY.md).
 
-Previous status, day 3: Server, queue, bridge, roles, structured results and logs are tested end to end against a mock extension. The content script is implemented (prompt submit, stream-end detection, challenge/rate-limit detection, cancel) and tested against a saved HTML fixture, but not yet against a live Gemini session.
+Previous status, day 4: pacing, retries, parallel tabs and a pause-on-challenge breaker are in; server, queue, bridge, roles, structured results and logs are tested end to end against a mock extension. The content script is implemented (prompt submit, stream-end detection, challenge/rate-limit detection, cancel) and tested against a saved HTML fixture, but not yet against a live Gemini session.
 
 ## How it fits together
 
     harness --MCP stdio--> gemdesk server --ws (127.0.0.1, token)--> extension --> Gemini.app tab
 
-Tools exposed over MCP: desk_submit, desk_status, desk_result, desk_list, desk_cancel, desk_roles, desk_logs.
+Tools exposed over MCP: desk_submit, desk_status, desk_result, desk_list, desk_cancel, desk_roles, desk_logs, desk_health, desk_resume.
 
 ## Roles and results
 
@@ -26,7 +26,7 @@ Every job also gets an append-only audit log at ~/.gemdesk/logs/<jobId>.jsonl (c
     npm test
     npm start    # MCP over stdio, bridge on ws://127.0.0.1:8765
 
-Settings are in gemdesk.config.json (defaults in src/config.mjs).
+Settings are in gemdesk.config.json (defaults in src/config.mjs). The config is validated at load: bad types, non-loopback bridge hosts, abusive pacing and non-HTTPS gateway URLs are flagged (strict mode refuses to start).
 
 ## Safety behaviour
 
@@ -38,5 +38,7 @@ Settings are in gemdesk.config.json (defaults in src/config.mjs).
 ## Read before using it for real
 
 Driving a consumer web app with an extension may break Google's terms and can put the signed-in account at risk. See docs/RISKS.md. Nothing here has been run against a real Google account.
+
+docs/GATEWAY.md holds a docs-only recipe for giving Gemini.app a call-back path to terminal, filesystem and GitHub tools through a Docker MCP gateway over tailnet-only HTTPS (nothing run, no ports opened).
 
 See docs/ARCHITECTURE.md and docs/ROADMAP.md.

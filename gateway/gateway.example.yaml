@@ -1,0 +1,19 @@
+# Example server list for: docker mcp gateway run --config gateway.example.yaml
+# Recipe only - not run, not verified against a live gateway. Copy to
+# gateway.yaml, adjust paths and token, and review docs/GATEWAY.md first.
+servers:
+  filesystem:
+    # One scratch workspace only. Never $HOME or /.
+    # read-only: true until you trust the loop.
+    paths:
+      - path: /home/you/work/agent-sandbox
+        readonly: true
+  github:
+    # Fine-grained token, one repo, minimal scopes. Set in the environment,
+    # never in this file.
+    token_env: GEMDESK_GITHUB_TOKEN
+    # Limit to the one repo Gemini should touch:
+    # repo: azjhf-dev/gemdesk
+  # terminal:
+    # Off by default. If enabled: no network, throwaway fs, nothing mounted
+    # you cannot lose. See docs/GATEWAY.md risk notes.
