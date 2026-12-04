@@ -11,3 +11,5 @@
 - src/mock-extension.mjs: fake client so the pipeline is testable without a browser or an account.
 
 Day 5: docs/GATEWAY.md + gateway/gateway.example.yaml - a docs-only recipe for a Docker MCP gateway (filesystem, github, optional terminal) reachable only over tailnet HTTPS via tailscale serve, loopback-bound, directory- and repo-scoped. Not deployed. src/config.mjs now validates every setting at load (validateConfig, strict mode in loadConfig), refuses non-loopback bridge hosts and non-HTTPS gateway URLs, and warns on abusive pacing/concurrency.
+
+Day 6: harnesses/ holds MCP config snippets for Claude Code (.mcp.json), Cursor (.cursor/mcp.json), OpenCode (opencode.json local server) and Antigravity (mcp_config.json), all launching node src/server.mjs with GEMDESK_CONFIG. docs/HANDOFF.md documents review-then-handoff: Gemini plans and reviews, the harness model verifies and writes, Gemini stays read-only on the repo.

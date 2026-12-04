@@ -4,9 +4,9 @@ An MCP server plus a small browser bridge that lets a coding harness (Antigravit
 
 Idea credit: a post on r/AntigravityGoogle describing a "hivemind-gemini-desk" workflow. That author's repo was not public, so this is an independent design built only from the public description. No code was copied.
 
-Status: day 5 of 7 (gateway recipe and config validation added; see docs/GATEWAY.md).
+Status: day 6 of 7 (harness configs for Claude Code, Cursor, OpenCode and Antigravity, plus the review-then-handoff workflow in docs/HANDOFF.md).
 
-Previous status, day 4: pacing, retries, parallel tabs and a pause-on-challenge breaker are in; server, queue, bridge, roles, structured results and logs are tested end to end against a mock extension. The content script is implemented (prompt submit, stream-end detection, challenge/rate-limit detection, cancel) and tested against a saved HTML fixture, but not yet against a live Gemini session.
+Previous status, day 5: docs/GATEWAY.md holds a docs-only gateway recipe; config validation flags unsafe settings. The content script is implemented (prompt submit, stream-end detection, challenge/rate-limit detection, cancel) and tested against a saved HTML fixture, but not yet against a live Gemini session.
 
 ## How it fits together
 
@@ -40,5 +40,9 @@ Settings are in gemdesk.config.json (defaults in src/config.mjs). The config is 
 Driving a consumer web app with an extension may break Google's terms and can put the signed-in account at risk. See docs/RISKS.md. Nothing here has been run against a real Google account.
 
 docs/GATEWAY.md holds a docs-only recipe for giving Gemini.app a call-back path to terminal, filesystem and GitHub tools through a Docker MCP gateway over tailnet-only HTTPS (nothing run, no ports opened).
+
+## Connect a harness
+
+harnesses/ has ready MCP config snippets for Claude Code, Cursor, OpenCode and Antigravity (see harnesses/README.md). The workflow they are for, review-then-handoff - Gemini plans and reviews, the harness model checks and edits - is in docs/HANDOFF.md.
 
 See docs/ARCHITECTURE.md and docs/ROADMAP.md.

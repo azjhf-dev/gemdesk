@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "gemdesk": {
+      "command": "node",
+      "args": ["/absolute/path/to/gemdesk/src/server.mjs"],
+      "env": { "GEMDESK_CONFIG": "/absolute/path/to/gemdesk/gemdesk.config.json" }
+    }
+  }
+}

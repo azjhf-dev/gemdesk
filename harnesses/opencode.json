@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "gemdesk": {
+      "type": "local",
+      "command": ["node", "/absolute/path/to/gemdesk/src/server.mjs"],
+      "environment": { "GEMDESK_CONFIG": "/absolute/path/to/gemdesk/gemdesk.config.json" },
+      "enabled": true
+    }
+  }
+}
