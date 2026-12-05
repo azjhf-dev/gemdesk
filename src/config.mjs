@@ -13,6 +13,7 @@ const defaults = {
   maxRetries: 2,              // transient errors only; challenges and rate limits are never retried
   retryBackoffSeconds: 30,
   allowSchedule: false,
+  schedules: [],               // [{ name, prompt, role?, intervalMinutes }], only when allowSchedule is true
   gateway: {
     enabled: false,           // docs/GATEWAY.md recipe only until you wire it up
     url: null                 // tailnet-only HTTPS endpoint, e.g. https://host.tail1234.ts.net
@@ -40,6 +41,13 @@ export function validateConfig(cfg) {
   }
   if (cfg.maxConcurrentJobs > 4) issues.push(`maxConcurrentJobs is ${cfg.maxConcurrentJobs}; above 4 you are hammering a consumer web app. See docs/RISKS.md.`);
   if (cfg.minSecondsBetweenJobs < 5) issues.push(`minSecondsBetweenJobs is ${cfg.minSecondsBetweenJobs}; under 5s of pacing looks like abuse.`);
+  if (cfg.schedules != null && !Array.isArray(cfg.schedules)) issues.push('schedules must be an array');
+  else for (const s of cfg.schedules || []) {
+    if (!s || typeof s.name !== 'string' || !s.name) issues.push('each schedule needs a name');
+    if (!s || typeof s.prompt !== 'string' || !s.prompt) issues.push(`schedule ${s?.name || '?'} needs a prompt`);
+    if (!s || typeof s.intervalMinutes !== 'number' || s.intervalMinutes < 1) issues.push(`schedule ${s?.name || '?'} needs intervalMinutes >= 1`);
+  }
+  if ((cfg.schedules || []).length && !cfg.allowSchedule) issues.push('schedules are configured but allowSchedule is false; they will never fire');
   const gw = cfg.gateway;
   if (gw && typeof gw === 'object') {
     if (typeof gw.enabled !== 'boolean') issues.push(`gateway.enabled must be a boolean, got ${JSON.stringify(gw.enabled)}`);

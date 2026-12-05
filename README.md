@@ -4,15 +4,15 @@ An MCP server plus a small browser bridge that lets a coding harness (Antigravit
 
 Idea credit: a post on r/AntigravityGoogle describing a "hivemind-gemini-desk" workflow. That author's repo was not public, so this is an independent design built only from the public description. No code was copied.
 
-Status: day 6 of 7 (harness configs for Claude Code, Cursor, OpenCode and Antigravity, plus the review-then-handoff workflow in docs/HANDOFF.md).
+Status: day 7 of 7, feature-complete. Scheduled jobs (config-gated), packaging and an honest benchmark are in (docs/BENCHMARK.md).
 
-Previous status, day 5: docs/GATEWAY.md holds a docs-only gateway recipe; config validation flags unsafe settings. The content script is implemented (prompt submit, stream-end detection, challenge/rate-limit detection, cancel) and tested against a saved HTML fixture, but not yet against a live Gemini session.
+Previous status, day 6: harnesses/ has MCP config snippets for Claude Code, Cursor, OpenCode and Antigravity; docs/HANDOFF.md covers review-then-handoff. The content script is implemented (prompt submit, stream-end detection, challenge/rate-limit detection, cancel) and tested against a saved HTML fixture, but not yet against a live Gemini session.
 
 ## How it fits together
 
     harness --MCP stdio--> gemdesk server --ws (127.0.0.1, token)--> extension --> Gemini.app tab
 
-Tools exposed over MCP: desk_submit, desk_status, desk_result, desk_list, desk_cancel, desk_roles, desk_logs, desk_health, desk_resume.
+Tools exposed over MCP: desk_submit, desk_status, desk_result, desk_list, desk_cancel, desk_roles, desk_logs, desk_health, desk_resume, desk_schedules.
 
 ## Roles and results
 
@@ -40,6 +40,14 @@ Settings are in gemdesk.config.json (defaults in src/config.mjs). The config is 
 Driving a consumer web app with an extension may break Google's terms and can put the signed-in account at risk. See docs/RISKS.md. Nothing here has been run against a real Google account.
 
 docs/GATEWAY.md holds a docs-only recipe for giving Gemini.app a call-back path to terminal, filesystem and GitHub tools through a Docker MCP gateway over tailnet-only HTTPS (nothing run, no ports opened).
+
+## Scheduled jobs
+
+Off by default. Set allowSchedule true and list jobs under "schedules" in gemdesk.config.json: { name, prompt, role?, intervalMinutes }. They go through the same queue, pacing and breaker as manual jobs, and validateConfig warns when schedules are set but disabled. List them with desk_schedules.
+
+## Benchmark
+
+docs/BENCHMARK.md is honest about it: pipeline overhead measures about 1ms per job (node scripts/bench.mjs), everything else (Gemini latency, output quality vs plain Antigravity) needs a live account and is not claimed. Cost notes compare published prices only.
 
 ## Connect a harness
 

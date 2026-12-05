@@ -7,8 +7,10 @@ import { JobStore } from './jobs.mjs';
 import { Bridge, loadOrCreateToken } from './bridge.mjs';
 import { JobLog } from './logs.mjs';
 import { resolveRoles, renderPrompt } from './roles.mjs';
+import { startScheduler } from './scheduler.mjs';
 
-export function buildServer({ config, store, bridge }) {
+export function buildServer(ctx) {
+  const { config, store, bridge } = ctx;
   const server = new McpServer({ name: 'gemdesk', version: '0.2.0' });
   const roles = resolveRoles(config.roles);
   const text = t => ({ content: [{ type: 'text', text: typeof t === 'string' ? t : JSON.stringify(t, null, 2) }] });
@@ -43,6 +45,8 @@ export function buildServer({ config, store, bridge }) {
     if (!store.get(jobId)) return text('unknown job');
     return text(store.log ? store.log.read(jobId, limit) : 'logging disabled');
   });
+  server.tool('desk_schedules', 'List configured scheduled jobs (name, role, interval, last fire). Scheduling is off unless allowSchedule is true.', {}, async () =>
+    text(ctx.scheduler ? ctx.scheduler.entries.map(e => ({ name: e.name, role: e.role, intervalMinutes: e.intervalMinutes, fires: e.fires, lastFiredAt: e.lastFiredAt })) : []));
   server.tool('desk_list', 'List jobs, optionally filtered by state.', { state: z.enum(['queued', 'running', 'done', 'error', 'cancelled']).optional() }, async ({ state }) =>
     text(store.list(state).map(j => ({ id: j.id, title: j.title, state: j.state }))));
   server.tool('desk_cancel', 'Cancel a queued or running job.', { jobId: z.string() }, async ({ jobId }) => {
@@ -60,7 +64,9 @@ export function start(config = loadConfig()) {
   const store = new JobStore(config.dataDir, new JobLog(config.dataDir));
   const token = loadOrCreateToken(config.dataDir);
   const bridge = new Bridge({ port: config.bridgePort, host: config.bridgeHost, token, store, config });
-  return { config, store, bridge, token };
+  const ctx = { config, store, bridge, token };
+  ctx.scheduler = startScheduler({ config, store, bridge, roles: resolveRoles(config.roles) });
+  return ctx;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

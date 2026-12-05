@@ -1,6 +1,6 @@
 {
   "name": "gemdesk",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "MCP server + browser bridge that lets coding harnesses use Gemini.app task mode as background subagents.",
   "type": "module",
   "license": "MIT",
@@ -9,7 +9,8 @@
   },
   "scripts": {
     "start": "node src/server.mjs",
-    "test": "node --test --test-force-exit test/*.test.mjs"
+    "test": "node --test --test-force-exit test/*.test.mjs",
+    "bench": "node scripts/bench.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
@@ -18,5 +19,29 @@
   },
   "devDependencies": {
     "jsdom": "^31.0.1"
-  }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/azjhf-dev/gemdesk.git"
+  },
+  "keywords": [
+    "mcp",
+    "gemini",
+    "antigravity",
+    "claude-code",
+    "opencode",
+    "cursor",
+    "subagents"
+  ],
+  "files": [
+    "src",
+    "extension",
+    "harnesses",
+    "gateway",
+    "docs",
+    "scripts"
+  ]
 }
